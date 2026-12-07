@@ -62,6 +62,12 @@ export function CalculatorCard({ def, rows, lang, dbStatus, onQuantity, onResetV
                 return (
                   <tr key={rule.id} className={res.invalid ? 'invalid' : ''}>
                     <td className="rule-name">
+                      {rule.icon &&
+                        (rule.icon.startsWith('http') ? (
+                          <img className="rule-icon" src={rule.icon} alt="" />
+                        ) : (
+                          <span className="rule-icon">{rule.icon}</span>
+                        ))}
                       {lang === 'ru' ? rule.name_ru : rule.name_en}{' '}
                       <span className="unit">({rule.unit})</span>
                     </td>

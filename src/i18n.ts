@@ -41,6 +41,7 @@ export const UI = {
   colNameRu: { ru: 'Название RU', en: 'Name RU' },
   colNameEn: { ru: 'Название EN', en: 'Name EN' },
   colKind: { ru: 'Тип', en: 'Kind' },
+  colIcon: { ru: 'Иконка', en: 'Icon' },
   colUnit: { ru: 'Ед.', en: 'Unit' },
   colPointsPer: { ru: 'Очков', en: 'Points' },
   linkTitle: { ru: 'Правила события', en: 'Event rules' },

@@ -121,7 +121,10 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <h1>{t('appTitle', state.lang)}</h1>
+        <div className="brand">
+          <img className="mascot" src={`${import.meta.env.BASE_URL}mascot.png`} alt="" />
+          <h1>{t('appTitle', state.lang)}</h1>
+        </div>
         <div className="topbar-actions">
           <div className="lang-toggle" role="group">
             <button className={state.lang === 'ru' ? 'active' : ''} onClick={() => setLang('ru')}>

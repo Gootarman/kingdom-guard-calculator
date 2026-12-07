@@ -123,6 +123,7 @@ export function AdminPanel({ scoring, lang, isAdmin, onClose, onSaved, onSession
               <table className="calc-table admin-rules">
                 <thead>
                   <tr>
+                    <th>{t('colIcon', lang)}</th>
                     <th>{t('colKind', lang)}</th>
                     <th>{t('colNameRu', lang)}</th>
                     <th>{t('colNameEn', lang)}</th>
@@ -207,6 +208,14 @@ function RuleRow({ rule, lang, busy, onSave, onDelete }: RowProps) {
   return (
     <tr>
       <td>
+        <input
+          className="icon-input"
+          placeholder="🎴"
+          value={draft.icon ?? ''}
+          onChange={(e) => patch({ icon: e.target.value })}
+        />
+      </td>
+      <td>
         <select value={draft.kind ?? 'action'} onChange={(e) => patch({ kind: e.target.value as Rule['kind'] })}>
           <option value="action">{t('kindAction', lang)}</option>
           <option value="item">{t('kindItem', lang)}</option>
@@ -246,7 +255,7 @@ function RuleRow({ rule, lang, busy, onSave, onDelete }: RowProps) {
 function NewRuleRow({ lang, busy, onSave }: { lang: Lang; busy: boolean; onSave: RowProps['onSave'] }) {
   return (
     <RuleRow
-      rule={{ kind: 'action', name_ru: '', name_en: '', unit: 'шт', points: 0 }}
+      rule={{ kind: 'action', name_ru: '', name_en: '', unit: 'шт', points: 0, icon: '' }}
       lang={lang}
       busy={busy}
       onSave={onSave}

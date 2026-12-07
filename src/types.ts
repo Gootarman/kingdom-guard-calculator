@@ -14,6 +14,8 @@ export interface Rule {
   unit: string;
   points: number;
   notes: string | null;
+  /** Emoji or image URL shown next to the rule name */
+  icon: string | null;
 }
 
 /** Links a rule to an event, with an optional multiplier (default 1). */

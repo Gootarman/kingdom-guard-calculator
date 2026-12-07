@@ -15,7 +15,7 @@ export async function fetchScoringData(): Promise<ScoringData | null> {
   const sb = getSupabase();
   if (!sb) return null;
   const [rulesRes, linksRes] = await Promise.all([
-    sb.from('rules').select('id, kind, name_ru, name_en, unit, points, notes').order('name_ru'),
+    sb.from('rules').select('id, kind, name_ru, name_en, unit, points, notes, icon').order('name_ru'),
     sb.from('event_rules').select('event_id, rule_id, multiplier, position').order('position'),
   ]);
   if (rulesRes.error || linksRes.error) return null;
@@ -53,6 +53,7 @@ export async function upsertRule(rule: Partial<Rule> & { id?: string }): Promise
     unit: rule.unit ?? 'шт',
     points: Number(rule.points ?? 0),
     notes: rule.notes ?? null,
+    icon: rule.icon ?? null,
     updated_at: new Date().toISOString(),
   };
   const { error } = rule.id
