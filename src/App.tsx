@@ -3,7 +3,7 @@ import { AdminPanel } from './components/AdminPanel';
 import { CalculatorCard, type CalcRow } from './components/CalculatorCard';
 import { EventList } from './components/EventList';
 import { isSupabaseConfigured } from './config';
-import { EVENTS } from './data/events';
+import { EVENTS, todayDuelId } from './data/events';
 import { t } from './i18n';
 import { fetchScoringData, isAdmin } from './lib/db';
 import {
@@ -15,7 +15,7 @@ import {
 } from './lib/storage';
 import type { AppState, Lang, ScoringData } from './types';
 
-const DEFAULT_STATE: AppState = { lang: 'ru', activeEventId: 'alliance-duel', quantities: {} };
+const DEFAULT_STATE: AppState = { lang: 'ru', activeEventId: todayDuelId(), quantities: {} };
 
 type DbStatus = 'loading' | 'ok' | 'offline' | 'unconfigured';
 
@@ -54,7 +54,10 @@ export default function App() {
     if (adminOpen) isAdmin().then(setAdmin);
   }, [adminOpen]);
 
-  const def = EVENTS.find((e) => e.id === state.activeEventId) ?? EVENTS[0];
+  const def =
+    EVENTS.find((e) => e.id === state.activeEventId) ??
+    EVENTS.find((e) => e.id === todayDuelId()) ??
+    EVENTS[0];
 
   const rows = useMemo<CalcRow[]>(() => {
     if (!scoring) return [];

@@ -24,6 +24,16 @@ describe('parseAmount', () => {
     expect(parseAmount('12.3.4')).toBeNull();
     expect(parseAmount('5%')).toBeNull();
   });
+
+  it('supports ru and en suffix multipliers', () => {
+    expect(parseAmount('128k')).toBe(128000);
+    expect(parseAmount('128К')).toBe(128000);
+    expect(parseAmount('2.5m')).toBe(2500000);
+    expect(parseAmount('2,5м')).toBe(2500000);
+    expect(parseAmount('16b')).toBe(16000000000);
+    expect(parseAmount('18.066t')).toBeCloseTo(18066000000000, 0);
+    expect(parseAmount('10т')).toBe(10000000000000);
+  });
 });
 
 describe('rowPoints', () => {
@@ -62,5 +72,9 @@ describe('formatNumber', () => {
   it('groups thousands per locale', () => {
     expect(formatNumber(1234.5, 'en')).toBe('1,234.5');
     expect(formatNumber(1234.5, 'ru')).toContain('234');
+  });
+
+  it('keeps significant digits for tiny coefficients', () => {
+    expect(formatNumber(0.00021504, 'en')).toContain('21504');
   });
 });
