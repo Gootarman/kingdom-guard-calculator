@@ -1,32 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalculatorCard } from './components/CalculatorCard';
+import { AdminPanel } from './components/AdminPanel';
+import { CalculatorCard, type CalcRow } from './components/CalculatorCard';
 import { EventList } from './components/EventList';
-import { EVENTS, getEventDef } from './data/events';
+import { isSupabaseConfigured } from './config';
+import { EVENTS } from './data/events';
 import { t } from './i18n';
-import { loadState, parseState, saveState } from './lib/storage';
-import type { AppState, Lang, Row } from './types';
+import { fetchScoringData, isAdmin } from './lib/db';
+import {
+  loadScoringCache,
+  loadState,
+  parseState,
+  saveScoringCache,
+  saveState,
+} from './lib/storage';
+import type { AppState, Lang, ScoringData } from './types';
 
-const DEFAULT_STATE: AppState = { lang: 'ru', activeEventId: 'alliance-duel', events: {} };
+const DEFAULT_STATE: AppState = { lang: 'ru', activeEventId: 'alliance-duel', quantities: {} };
 
-let rowSeq = 0;
-function newRow(): Row {
-  rowSeq += 1;
-  return { id: `r${Date.now()}-${rowSeq}`, label: null, labelCustom: '', value: '', coeff: '' };
-}
-
-function defaultRowsFor(eventId: string): Row[] {
-  const def = getEventDef(eventId);
-  return (def?.defaultRows ?? []).map((label) => ({
-    id: `d-${eventId}-${label.ru}`,
-    label,
-    labelCustom: null,
-    value: '',
-    coeff: '',
-  }));
-}
+type DbStatus = 'loading' | 'ok' | 'offline' | 'unconfigured';
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadState(DEFAULT_STATE));
+  const [scoring, setScoring] = useState<ScoringData | null>(() => loadScoringCache());
+  const [dbStatus, setDbStatus] = useState<DbStatus>(isSupabaseConfigured ? 'loading' : 'unconfigured');
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [admin, setAdmin] = useState(false);
   const [importError, setImportError] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -34,21 +32,63 @@ export default function App() {
     saveState(state);
   }, [state]);
 
-  const def = getEventDef(state.activeEventId) ?? EVENTS[0];
-  const rows = useMemo(
-    () => state.events[def.id]?.rows ?? defaultRowsFor(def.id),
-    [state.events, def.id],
-  );
+  const refresh = () => {
+    if (!isSupabaseConfigured) {
+      setDbStatus('unconfigured');
+      return;
+    }
+    setDbStatus('loading');
+    fetchScoringData().then((data) => {
+      if (data) {
+        setScoring(data);
+        saveScoringCache(data);
+        setDbStatus('ok');
+      } else {
+        setDbStatus('offline');
+      }
+    });
+  };
 
-  const setEventRows = (eventId: string, nextRows: Row[]) =>
-    setState((s) => ({ ...s, events: { ...s.events, [eventId]: { rows: nextRows } } }));
+  useEffect(refresh, []);
+  useEffect(() => {
+    if (adminOpen) isAdmin().then(setAdmin);
+  }, [adminOpen]);
 
-  const updateRow = (rowId: string, patch: Partial<Row>) =>
-    setEventRows(def.id, rows.map((r) => (r.id === rowId ? { ...r, ...patch } : r)));
+  const def = EVENTS.find((e) => e.id === state.activeEventId) ?? EVENTS[0];
 
-  const addRow = () => setEventRows(def.id, [...rows, newRow()]);
-  const removeRow = (rowId: string) => setEventRows(def.id, rows.filter((r) => r.id !== rowId));
-  const resetValues = () => setEventRows(def.id, rows.map((r) => ({ ...r, value: '' })));
+  const rows = useMemo<CalcRow[]>(() => {
+    if (!scoring) return [];
+    const ruleById = new Map(scoring.rules.map((r) => [r.id, r]));
+    return scoring.eventRules
+      .filter((er) => er.event_id === def.id)
+      .map((er) => {
+        const rule = ruleById.get(er.rule_id);
+        if (!rule) return null;
+        return {
+          rule,
+          coeff: rule.points * er.multiplier,
+          quantity: state.quantities[def.id]?.[er.rule_id] ?? '',
+        };
+      })
+      .filter((x): x is CalcRow => x !== null);
+  }, [scoring, def.id, state.quantities]);
+
+  const linkedCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const er of scoring?.eventRules ?? []) {
+      counts[er.event_id] = (counts[er.event_id] ?? 0) + 1;
+    }
+    return counts;
+  }, [scoring]);
+
+  const setQuantity = (ruleId: string, value: string) =>
+    setState((s) => ({
+      ...s,
+      quantities: { ...s.quantities, [def.id]: { ...s.quantities[def.id], [ruleId]: value } },
+    }));
+
+  const resetValues = () =>
+    setState((s) => ({ ...s, quantities: { ...s.quantities, [def.id]: {} } }));
 
   const setLang = (lang: Lang) => setState((s) => ({ ...s, lang }));
   const selectEvent = (id: string) => setState((s) => ({ ...s, activeEventId: id }));
@@ -94,6 +134,9 @@ export default function App() {
           <button className="btn" onClick={() => fileRef.current?.click()}>
             {t('importBtn', state.lang)}
           </button>
+          <button className="btn btn-admin" onClick={() => setAdminOpen(true)}>
+            {t('adminBtn', state.lang)}
+          </button>
           <input
             ref={fileRef}
             type="file"
@@ -109,19 +152,34 @@ export default function App() {
       </header>
       {importError && <p className="import-error">{t('importError', state.lang)}</p>}
       <div className="layout">
-        <EventList events={EVENTS} activeId={def.id} lang={state.lang} onSelect={selectEvent} />
+        <EventList
+          events={EVENTS}
+          activeId={def.id}
+          lang={state.lang}
+          linkedCounts={linkedCounts}
+          onSelect={selectEvent}
+        />
         <main className="content">
           <CalculatorCard
             def={def}
             rows={rows}
             lang={state.lang}
-            onAddRow={addRow}
-            onRemoveRow={removeRow}
-            onUpdateRow={updateRow}
+            dbStatus={dbStatus}
+            onQuantity={setQuantity}
             onResetValues={resetValues}
           />
         </main>
       </div>
+      {adminOpen && (
+        <AdminPanel
+          scoring={scoring}
+          lang={state.lang}
+          isAdmin={admin}
+          onClose={() => setAdminOpen(false)}
+          onSaved={refresh}
+          onSessionChange={setAdmin}
+        />
+      )}
     </div>
   );
 }

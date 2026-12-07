@@ -302,6 +302,169 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.hint.warn {
+  color: var(--accent2);
+}
+
+.rule-name {
+  max-width: 260px;
+}
+
+.unit {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.per-unit {
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- admin panel ---------- */
+
+.btn-admin {
+  border-color: var(--accent2);
+}
+
+.admin-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 10, 25, 0.75);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 12px;
+  overflow-y: auto;
+  z-index: 10;
+}
+
+.admin-panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  width: 100%;
+  max-width: 900px;
+}
+
+.admin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.admin-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.admin-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.saved-ok {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.login-box {
+  max-width: 320px;
+  margin: 24px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.login-box h3 {
+  margin: 0 0 4px;
+  text-align: center;
+}
+
+.login-box input,
+.admin-rules input,
+.admin-rules select,
+.event-select {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.admin-rules input,
+.admin-rules select {
+  width: 100%;
+  min-width: 70px;
+}
+
+.unit-input {
+  max-width: 80px;
+}
+
+.admin-row-actions {
+  white-space: nowrap;
+}
+
+.admin-row-actions .btn-remove {
+  color: var(--danger);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.form-error {
+  color: #ffb4b4;
+  font-size: 13px;
+}
+
+.event-select {
+  margin-bottom: 8px;
+}
+
+.link-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.link-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.link-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mult-input {
+  width: 64px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 4px 8px;
+}
+
 /* ---------- mobile ---------- */
 
 @media (max-width: 760px) {

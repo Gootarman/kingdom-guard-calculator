@@ -6,10 +6,12 @@ interface Props {
   events: EventDef[];
   activeId: string;
   lang: Lang;
+  /** eventId -> number of scoring rules linked in the database */
+  linkedCounts: Record<string, number>;
   onSelect: (id: string) => void;
 }
 
-export function EventList({ events, activeId, lang, onSelect }: Props) {
+export function EventList({ events, activeId, lang, linkedCounts, onSelect }: Props) {
   return (
     <nav className="event-list" aria-label={t('events', lang)}>
       <h2 className="event-list-title">{t('events', lang)}</h2>
@@ -22,7 +24,7 @@ export function EventList({ events, activeId, lang, onSelect }: Props) {
             >
               <span className="event-icon">{e.icon}</span>
               <span className="event-name">{e.name[lang]}</span>
-              {e.defaultRows.length === 0 && <span className="badge-soon">{t('soon', lang)}</span>}
+              {!linkedCounts[e.id] && <span className="badge-soon">{t('soon', lang)}</span>}
             </button>
           </li>
         ))}

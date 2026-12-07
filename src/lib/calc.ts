@@ -1,4 +1,4 @@
-import type { Lang, Row } from '../types';
+import type { Lang } from '../types';
 
 /**
  * Parse a user-entered amount.
@@ -19,22 +19,20 @@ export function parseAmount(raw: string): number | null {
 export interface RowResult {
   /** null = invalid input */
   value: number | null;
-  coeff: number | null;
-  /** 0 when either side is invalid or empty */
+  /** quantity * coeff, 0 when input is invalid */
   points: number;
   invalid: boolean;
 }
 
-export function rowPoints(valueRaw: string, coeffRaw: string): RowResult {
-  const value = parseAmount(valueRaw);
-  const coeff = parseAmount(coeffRaw);
-  const invalid = value === null || coeff === null;
-  const points = invalid ? 0 : (value as number) * (coeff as number);
-  return { value, coeff, points, invalid };
+/** One calculator row: player-entered quantity against a DB coefficient. */
+export function rowPoints(quantityRaw: string, coeff: number): RowResult {
+  const value = parseAmount(quantityRaw);
+  const invalid = value === null;
+  return { value, points: invalid ? 0 : value * coeff, invalid };
 }
 
-export function totalPoints(rows: Row[]): number {
-  return rows.reduce((sum, r) => sum + rowPoints(r.value, r.coeff).points, 0);
+export function totalPoints(rows: Array<{ quantity: string; coeff: number }>): number {
+  return rows.reduce((sum, r) => sum + rowPoints(r.quantity, r.coeff).points, 0);
 }
 
 export function formatNumber(n: number, lang: Lang): string {

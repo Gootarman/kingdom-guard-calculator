@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { STORAGE_KEY, loadState, parseState, saveState } from './storage';
+import {
+  SCORING_CACHE_KEY,
+  STORAGE_KEY,
+  loadScoringCache,
+  loadState,
+  parseState,
+  saveScoringCache,
+  saveState,
+} from './storage';
 import type { AppState } from '../types';
 
 function memStorage() {
@@ -11,30 +19,27 @@ function memStorage() {
   };
 }
 
-const fallback: AppState = { lang: 'ru', activeEventId: 'alliance-duel', events: {} };
+const fallback: AppState = { lang: 'ru', activeEventId: 'alliance-duel', quantities: {} };
 
 describe('parseState', () => {
   it('accepts a valid state', () => {
-    const ok = { lang: 'en', activeEventId: 'x', events: { x: { rows: [] } } };
+    const ok = { lang: 'en', activeEventId: 'x', quantities: { x: { r1: '5' } } };
     expect(parseState(JSON.stringify(ok))).toEqual(ok);
   });
 
   it('rejects garbage, wrong shapes and broken JSON', () => {
     expect(parseState('not json')).toBeNull();
     expect(parseState('null')).toBeNull();
-    expect(parseState('{"lang":"de","activeEventId":"x","events":{}}')).toBeNull();
+    expect(parseState('{"lang":"de","activeEventId":"x","quantities":{}}')).toBeNull();
     expect(parseState('{"lang":"ru","activeEventId":"x"}')).toBeNull();
+    expect(parseState('{"lang":"ru","activeEventId":"x","quantities":{"a":{"b":5}}}')).toBeNull();
   });
 });
 
 describe('loadState / saveState', () => {
   it('round-trips through storage', () => {
     const s = memStorage();
-    const state: AppState = {
-      ...fallback,
-      lang: 'en',
-      events: { a: { rows: [{ id: '1', label: null, labelCustom: 'x', value: '5', coeff: '2' }] } },
-    };
+    const state: AppState = { ...fallback, lang: 'en', quantities: { a: { r1: '5' } } };
     saveState(state, s);
     expect(loadState(fallback, s)).toEqual(state);
   });
@@ -58,5 +63,21 @@ describe('loadState / saveState', () => {
     };
     expect(loadState(fallback, boom)).toEqual(fallback);
     expect(() => saveState(fallback, boom)).not.toThrow();
+  });
+});
+
+describe('scoring cache', () => {
+  it('round-trips scoring data', () => {
+    const s = memStorage();
+    const data = { rules: [{ id: '1' }], eventRules: [] };
+    saveScoringCache(data as never, s);
+    expect(loadScoringCache(s)).toEqual(data);
+  });
+
+  it('returns null for missing or malformed cache', () => {
+    expect(loadScoringCache(memStorage())).toBeNull();
+    const s = memStorage();
+    s.setItem(SCORING_CACHE_KEY, '{"rules":"nope"}');
+    expect(loadScoringCache(s)).toBeNull();
   });
 });

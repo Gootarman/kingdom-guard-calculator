@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { formatNumber, parseAmount, rowPoints, totalPoints } from './calc';
-import type { Row } from '../types';
 
 describe('parseAmount', () => {
   it('treats empty input as zero', () => {
@@ -16,7 +15,7 @@ describe('parseAmount', () => {
 
   it('strips spaces used as thousand separators', () => {
     expect(parseAmount('1 000 000')).toBe(1000000);
-    expect(parseAmount('1 000')).toBe(1000);
+    expect(parseAmount('1 000')).toBe(1000);
   });
 
   it('rejects garbage and negatives', () => {
@@ -28,17 +27,16 @@ describe('parseAmount', () => {
 });
 
 describe('rowPoints', () => {
-  it('multiplies value by coefficient', () => {
-    expect(rowPoints('10', '2.5').points).toBe(25);
+  it('multiplies quantity by the DB coefficient', () => {
+    expect(rowPoints('10', 2.5).points).toBe(25);
   });
 
-  it('is zero when either side is empty', () => {
-    expect(rowPoints('10', '').points).toBe(0);
-    expect(rowPoints('', '3').points).toBe(0);
+  it('is zero when quantity is empty', () => {
+    expect(rowPoints('', 3).points).toBe(0);
   });
 
   it('flags invalid input and yields zero points', () => {
-    const r = rowPoints('abc', '2');
+    const r = rowPoints('abc', 2);
     expect(r.invalid).toBe(true);
     expect(r.points).toBe(0);
   });
@@ -46,12 +44,13 @@ describe('rowPoints', () => {
 
 describe('totalPoints', () => {
   it('sums valid rows and skips invalid ones', () => {
-    const rows: Row[] = [
-      { id: 'a', label: null, labelCustom: 'a', value: '10', coeff: '2' },
-      { id: 'b', label: null, labelCustom: 'b', value: 'oops', coeff: '5' },
-      { id: 'c', label: null, labelCustom: 'c', value: '3', coeff: '4' },
-    ];
-    expect(totalPoints(rows)).toBe(32);
+    expect(
+      totalPoints([
+        { quantity: '10', coeff: 2 },
+        { quantity: 'oops', coeff: 5 },
+        { quantity: '3', coeff: 4 },
+      ]),
+    ).toBe(32);
   });
 
   it('is zero for an empty event', () => {
