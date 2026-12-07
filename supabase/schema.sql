@@ -41,6 +41,11 @@ create policy "admin write event_rules" on public.event_rules
   for all to authenticated
   using (true) with check (true);
 
+-- Table privileges (new Supabase projects do not grant these automatically).
+grant usage on schema public to anon, authenticated;
+grant select on public.rules, public.event_rules to anon, authenticated;
+grant insert, update, delete on public.rules, public.event_rules to authenticated;
+
 -- Starter rows for the Alliance Duel test event (points = 0 until filled in).
 insert into public.rules (kind, name_ru, name_en, unit, points) values
   ('action', 'Монстры убито', 'Monsters killed', 'шт', 0),
