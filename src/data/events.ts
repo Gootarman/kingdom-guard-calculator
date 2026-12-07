@@ -4,7 +4,14 @@ export interface EventDef {
   id: string;
   name: Loc;
   icon: string;
+  /** Group id — such events render collapsed under one parent in the list */
+  group?: string;
 }
+
+/** Collapsible groups shown in the event list. */
+export const EVENT_GROUPS: Record<string, { name: Loc; icon: string }> = {
+  'alliance-duel': { name: { ru: 'Дуэль альянсов', en: 'Alliance Duel' }, icon: '⚔️' },
+};
 
 /**
  * Registry of periodic Kingdom Guard events (names taken from the in-game
@@ -28,13 +35,13 @@ export const EVENTS: EventDef[] = [
   { id: 'champion-trial', name: { ru: 'Испытание чемпиона', en: 'Champion Trial' }, icon: '🗡️' },
   { id: 'zelli-workshop', name: { ru: 'Рождественская Мастерская Зеллий', en: 'Zelli Christmas Workshop' }, icon: '🎁' },
   // Alliance Duel runs a week with a different theme each day — one event per day.
-  { id: 'alliance-duel-mon', name: { ru: 'Дуэль альянсов — Пн', en: 'Alliance Duel — Mon' }, icon: '⚔️' },
-  { id: 'alliance-duel-tue', name: { ru: 'Дуэль альянсов — Вт', en: 'Alliance Duel — Tue' }, icon: '⚔️' },
-  { id: 'alliance-duel-wed', name: { ru: 'Дуэль альянсов — Ср', en: 'Alliance Duel — Wed' }, icon: '⚔️' },
-  { id: 'alliance-duel-thu', name: { ru: 'Дуэль альянсов — Чт', en: 'Alliance Duel — Thu' }, icon: '⚔️' },
-  { id: 'alliance-duel-fri', name: { ru: 'Дуэль альянсов — Пт', en: 'Alliance Duel — Fri' }, icon: '⚔️' },
-  { id: 'alliance-duel-sat', name: { ru: 'Дуэль альянсов — Сб', en: 'Alliance Duel — Sat' }, icon: '⚔️' },
-  { id: 'alliance-duel-sun', name: { ru: 'Дуэль альянсов — Вс', en: 'Alliance Duel — Sun' }, icon: '⚔️' },
+  { id: 'alliance-duel-mon', name: { ru: 'Дуэль альянсов — Пн', en: 'Alliance Duel — Mon' }, icon: '⚔️', group: 'alliance-duel' },
+  { id: 'alliance-duel-tue', name: { ru: 'Дуэль альянсов — Вт', en: 'Alliance Duel — Tue' }, icon: '⚔️', group: 'alliance-duel' },
+  { id: 'alliance-duel-wed', name: { ru: 'Дуэль альянсов — Ср', en: 'Alliance Duel — Wed' }, icon: '⚔️', group: 'alliance-duel' },
+  { id: 'alliance-duel-thu', name: { ru: 'Дуэль альянсов — Чт', en: 'Alliance Duel — Thu' }, icon: '⚔️', group: 'alliance-duel' },
+  { id: 'alliance-duel-fri', name: { ru: 'Дуэль альянсов — Пт', en: 'Alliance Duel — Fri' }, icon: '⚔️', group: 'alliance-duel' },
+  { id: 'alliance-duel-sat', name: { ru: 'Дуэль альянсов — Сб', en: 'Alliance Duel — Sat' }, icon: '⚔️', group: 'alliance-duel' },
+  { id: 'alliance-duel-sun', name: { ru: 'Дуэль альянсов — Вс', en: 'Alliance Duel — Sun' }, icon: '⚔️', group: 'alliance-duel' },
   { id: 'worlds-adventure', name: { ru: 'Приключение в мирах', en: 'Worlds Adventure' }, icon: '🌍' },
 ];
 

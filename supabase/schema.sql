@@ -46,9 +46,16 @@ grant usage on schema public to anon, authenticated, service_role;
 grant select on public.rules, public.event_rules to anon, authenticated, service_role;
 grant insert, update, delete on public.rules, public.event_rules to authenticated, service_role;
 
--- Starter rows for the Alliance Duel test event (points = 0 until filled in).
-insert into public.rules (kind, name_ru, name_en, unit, points) values
-  ('action', 'Монстры убито', 'Monsters killed', 'шт', 0),
-  ('action', 'Войска противника убито', 'Enemy troops killed', 'млн', 0),
-  ('action', 'Ресурсы потрачено', 'Resources spent', 'млн', 0)
+-- Monday Alliance Duel scoring rules (from in-game rules screen).
+-- Linking to events is done via the site admin panel.
+insert into public.rules (kind, name_ru, name_en, unit, points, notes) values
+  ('item',   'Фрагменты галереи использовано', 'Gallery fragments used', 'шт', 2500, null),
+  ('action', 'Задания станции Дженнифер', 'Jennifer station tasks', 'шт', 20000, null),
+  ('action', 'Очки покупок из наборов', 'Set purchase points', 'очко', 50, null),
+  ('item',   'Книга опыта бойца ранг 1', 'Warrior XP book rank 1', 'шт', 2400, null),
+  ('item',   'Книга опыта бойца ранг 2', 'Warrior XP book rank 2', 'шт', 12000, null),
+  ('item',   'Книга опыта бойца ранг 3', 'Warrior XP book rank 3', 'шт', 60000, null),
+  ('item',   'Книга опыта бойца ранг 4', 'Warrior XP book rank 4', 'шт', 300000, null),
+  ('item',   'Книга Мастера Таланты (за XP)', 'Talent Master Book (per XP)', 'XP', 0.00021504, '420 очков за каждые 1 953 125 XP'),
+  ('item',   'Корона Оракула (за XP)', 'Oracle''s Crown (per XP)', 'XP', 0.0021504, '840 очков за каждые 390 625 XP')
 on conflict do nothing;

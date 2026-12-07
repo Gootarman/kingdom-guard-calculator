@@ -165,6 +165,23 @@ body {
   white-space: nowrap;
 }
 
+.group-chip {
+  background: linear-gradient(90deg, #4a3a8c, #6a4fb8);
+}
+
+.caret {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  flex-shrink: 0;
+}
+
+.event-chip.child {
+  margin-left: 18px;
+  width: calc(100% - 18px);
+  background: linear-gradient(90deg, #5d3f9e, #8a5fd0);
+  font-size: 13px;
+}
+
 .badge-soon {
   font-size: 11px;
   background: rgba(0, 0, 0, 0.3);
@@ -481,6 +498,11 @@ body {
   .event-chip {
     width: auto;
     flex-shrink: 0;
+  }
+
+  .event-chip.child {
+    width: auto;
+    margin-left: 0;
   }
 
   .total-value {
